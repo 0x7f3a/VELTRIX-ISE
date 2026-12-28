@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# VELTRIX-ISE workspace data (never commit assessment data, keys or logs)
+config.toml
+workspace.db
+workspace.db-*
+logs/
+reports/
+evidence/
+*.db
+*.db-wal
+*.db-shm
+
+# The five upstream engines are separate repositories cloned into engines/
+# (see docs/INSTALLATION.md); they are not part of VELTRIX-ISE's own history.
+engines/
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

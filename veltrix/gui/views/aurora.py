@@ -4,16 +4,17 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import (
     QCheckBox,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
     QSpinBox,
     QVBoxLayout,
-    QWidget,
 )
 
 from veltrix.gui.views.base import BaseView, make_table, populate_findings, select_finding
+from veltrix.gui.widgets import header_block
 
 __all__ = ["AuroraView"]
 
@@ -24,25 +25,31 @@ class AuroraView(BaseView):
 
     def build(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 10, 14, 10)
-        layout.setSpacing(8)
+        layout.setContentsMargins(18, 14, 18, 14)
+        layout.setSpacing(10)
 
         header = QHBoxLayout()
-        title = QLabel("AURORA")
-        title.setObjectName("ViewTitle")
-        header.addWidget(title)
-        subtitle = QLabel("Web application security assessment · crawl, baseline checks, active validation")
-        subtitle.setObjectName("Muted")
-        header.addWidget(subtitle)
+        header.addWidget(
+            header_block(
+                "AURORA",
+                "Web application security assessment · crawl, baseline checks, active validation",
+            )
+        )
         header.addStretch(1)
         layout.addLayout(header)
+
+        panel = QFrame()
+        panel.setObjectName("Card")
+        panel_layout = QVBoxLayout(panel)
+        panel_layout.setContentsMargins(14, 12, 14, 12)
+        panel_layout.setSpacing(9)
 
         row1 = QHBoxLayout()
         row1.addWidget(QLabel("Target URL"))
         self.target = QLineEdit()
         self.target.setPlaceholderText("https://lab.test/  (only test systems you are authorised to test)")
         row1.addWidget(self.target, 1)
-        layout.addLayout(row1)
+        panel_layout.addLayout(row1)
 
         row2 = QHBoxLayout()
         row2.addWidget(QLabel("Max pages"))
@@ -59,7 +66,7 @@ class AuroraView(BaseView):
         self.submit_forms = QCheckBox("Submit forms (opt-in anti-CSRF replay)")
         row2.addWidget(self.submit_forms)
         row2.addStretch(1)
-        layout.addLayout(row2)
+        panel_layout.addLayout(row2)
 
         row3 = QHBoxLayout()
         self.authorize = QCheckBox("I am authorised to test this target (adds it to the AURORA scope)")
@@ -75,7 +82,8 @@ class AuroraView(BaseView):
         self.nexus_button = QPushButton("Visualize with NEXUS")
         self.nexus_button.clicked.connect(self.main.visualize_with_nexus)
         row3.addWidget(self.nexus_button)
-        layout.addLayout(row3)
+        panel_layout.addLayout(row3)
+        layout.addWidget(panel)
 
         self.status = QLabel("No scan has been run in this session.")
         self.status.setObjectName("Muted")
@@ -89,9 +97,9 @@ class AuroraView(BaseView):
         self.table.setColumnWidth(0, 80)
         self.table.setColumnWidth(1, 190)
         self.table.setColumnWidth(3, 230)
-        self.table.setColumnWidth(4, 95)
-        self.table.setColumnWidth(5, 80)
-        self.table.setColumnWidth(6, 80)
+        self.table.setColumnWidth(4, 112)
+        self.table.setColumnWidth(5, 82)
+        self.table.setColumnWidth(6, 100)
         layout.addWidget(self.table, 1)
 
         self.findings = []

@@ -6,7 +6,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QPushButton,
     QSplitter,
@@ -17,7 +16,7 @@ from PySide6.QtWidgets import (
 
 from veltrix.gui import theme
 from veltrix.gui.views.base import BaseView, make_table
-from veltrix.gui.widgets import Card, section_label
+from veltrix.gui.widgets import Card, header_block, section_label
 
 __all__ = ["DashboardView"]
 
@@ -28,30 +27,36 @@ class DashboardView(BaseView):
 
     def build(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 10, 14, 10)
-        layout.setSpacing(10)
+        layout.setContentsMargins(18, 14, 18, 14)
+        layout.setSpacing(12)
 
         header = QHBoxLayout()
-        title = QLabel("Dashboard")
-        title.setObjectName("ViewTitle")
-        header.addWidget(title)
+        header.addWidget(
+            header_block(
+                "Dashboard",
+                "Unified security posture across AURORA, NETFORGE, AD-Audit, PrivAudit and NEXUS.",
+            )
+        )
         header.addStretch(1)
         refresh = QPushButton("Refresh")
+        refresh.setToolTip("Reload all counters and tables (F5)")
         refresh.clicked.connect(self.refresh)
         header.addWidget(refresh)
         start_all = QPushButton("Start all modules")
+        start_all.setObjectName("Primary")
         start_all.clicked.connect(self._start_all)
         header.addWidget(start_all)
         layout.addLayout(header)
 
         cards = QHBoxLayout()
-        cards.setSpacing(8)
+        cards.setSpacing(10)
         self.card_modules = Card("Modules ready", gold=True)
-        self.card_findings = Card("Findings")
-        self.card_severe = Card("Critical / high")
-        self.card_assets = Card("Assets")
-        self.card_investigations = Card("Investigations")
-        self.card_reports = Card("Reports")
+        self.card_findings = Card("Findings", accent=theme.CYAN)
+        self.card_severe = Card("Critical / high", accent=theme.RED)
+        self.card_severe.value.setStyleSheet(f"color: {theme.RED};")
+        self.card_assets = Card("Assets", accent=theme.GREEN)
+        self.card_investigations = Card("Investigations", accent=theme.VIOLET)
+        self.card_reports = Card("Reports", accent=theme.GOLD)
         for card in (
             self.card_modules,
             self.card_findings,
@@ -63,34 +68,36 @@ class DashboardView(BaseView):
             cards.addWidget(card)
         layout.addLayout(cards)
 
-        splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter = QSplitter(Qt.Orientation.Vertical)
+        splitter.setChildrenCollapsible(False)
         left = QWidget()
         left_layout = QVBoxLayout(left)
         left_layout.setContentsMargins(0, 0, 0, 0)
+        left_layout.setSpacing(6)
         left_layout.addWidget(section_label("Modules"))
         self.modules_table = make_table(
-            ["Module", "Kind", "State", "Version", "Operations", "Entry point"], stretch_column=4
+            ["Module", "Kind", "State", "Version", "Operations", "Entry point"], stretch_column=5
         )
-        self.modules_table.horizontalHeader().setSectionResizeMode(5, QHeaderView.ResizeMode.Interactive)
-        self.modules_table.setColumnWidth(0, 110)
-        self.modules_table.setColumnWidth(1, 70)
-        self.modules_table.setColumnWidth(2, 90)
-        self.modules_table.setColumnWidth(3, 110)
-        self.modules_table.setColumnWidth(5, 260)
+        self.modules_table.setColumnWidth(0, 104)
+        self.modules_table.setColumnWidth(1, 88)
+        self.modules_table.setColumnWidth(2, 96)
+        self.modules_table.setColumnWidth(3, 104)
+        self.modules_table.setColumnWidth(4, 185)
         left_layout.addWidget(self.modules_table, 1)
         splitter.addWidget(left)
 
         right = QWidget()
         right_layout = QVBoxLayout(right)
         right_layout.setContentsMargins(0, 0, 0, 0)
+        right_layout.setSpacing(6)
         right_layout.addWidget(section_label("Recent activity"))
         self.events_table = make_table(["Time", "Type", "Source", "Message"], stretch_column=3)
-        self.events_table.setColumnWidth(0, 74)
-        self.events_table.setColumnWidth(1, 140)
-        self.events_table.setColumnWidth(2, 130)
+        self.events_table.setColumnWidth(0, 92)
+        self.events_table.setColumnWidth(1, 170)
+        self.events_table.setColumnWidth(2, 150)
         right_layout.addWidget(self.events_table, 1)
         splitter.addWidget(right)
-        splitter.setSizes([760, 520])
+        splitter.setSizes([230, 400])
         layout.addWidget(splitter, 1)
 
         self.summary_label = QLabel("")
@@ -128,7 +135,7 @@ class DashboardView(BaseView):
             values = [
                 info.title,
                 info.kind,
-                info.state,
+                f"● {info.state}",
                 info.version or "—",
                 ", ".join(info.operations) or "—",
                 info.entry_point,
@@ -137,10 +144,13 @@ class DashboardView(BaseView):
                 cell = QTableWidgetItem(str(value))
                 if col == 2:
                     cell.setForeground(QColor(state_color))
+                if col == 0:
+                    cell.setForeground(QColor(theme.GOLD_BRIGHT if info.state in ("ready", "running") else theme.TEXT))
                 if col == 5:
+                    cell.setForeground(QColor(theme.MUTED))
                     cell.setToolTip(info.description)
                 self.modules_table.setItem(row, col, cell)
-            self.modules_table.setRowHeight(row, 24)
+            self.modules_table.setRowHeight(row, 30)
 
         events = [
             event
@@ -152,6 +162,7 @@ class DashboardView(BaseView):
         for row, event in enumerate(events):
             self.events_table.insertRow(row)
             stamp = event.ts.split("T")[-1].rstrip("Z") if "T" in event.ts else event.ts
+            stamp = stamp.split(".")[0]
             level_color = {
                 "error": theme.RED,
                 "warning": theme.YELLOW,
@@ -160,9 +171,11 @@ class DashboardView(BaseView):
                 cell = QTableWidgetItem(str(value))
                 if col == 0:
                     cell.setForeground(QColor(level_color))
+                if col == 2:
+                    cell.setForeground(QColor(theme.GOLD_SOFT))
                 cell.setToolTip(str(value))
                 self.events_table.setItem(row, col, cell)
-            self.events_table.setRowHeight(row, 22)
+            self.events_table.setRowHeight(row, 26)
 
         investigation = self.app.services.investigations.get(inv_id) if inv_id else None
         self.summary_label.setText(

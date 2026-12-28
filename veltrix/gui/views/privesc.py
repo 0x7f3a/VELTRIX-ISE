@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import (
     QCheckBox,
+    QFrame,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -13,6 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from veltrix.gui.views.base import BaseView, make_table, populate_findings, select_finding
+from veltrix.gui.widgets import header_block
 from veltrix.modules.privesc import CHECKS
 
 __all__ = ["PrivescView"]
@@ -38,18 +40,24 @@ class PrivescView(BaseView):
 
     def build(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 10, 14, 10)
-        layout.setSpacing(8)
+        layout.setContentsMargins(18, 14, 18, 14)
+        layout.setSpacing(10)
 
         header = QHBoxLayout()
-        title = QLabel("PrivAudit")
-        title.setObjectName("ViewTitle")
-        header.addWidget(title)
-        subtitle = QLabel("Read-only local privilege-escalation audit (privesc-auditor, C11 binary)")
-        subtitle.setObjectName("Muted")
-        header.addWidget(subtitle)
+        header.addWidget(
+            header_block(
+                "PrivAudit",
+                "Read-only local privilege-escalation audit (privesc-auditor, C11 binary)",
+            )
+        )
         header.addStretch(1)
         layout.addLayout(header)
+
+        panel = QFrame()
+        panel.setObjectName("Card")
+        panel_layout = QVBoxLayout(panel)
+        panel_layout.setContentsMargins(14, 12, 14, 12)
+        panel_layout.setSpacing(9)
 
         checks_grid = QGridLayout()
         checks_grid.setHorizontalSpacing(14)
@@ -60,11 +68,11 @@ class PrivescView(BaseView):
             box = QCheckBox(_CHECK_LABELS.get(name, name))
             box.setToolTip(f"privesc-auditor --check {name}")
             self.checkboxes[name] = box
-            checks_grid.addWidget(box, index // 6, 1 + index % 6)
-        layout.addLayout(checks_grid)
+            checks_grid.addWidget(box, index // 5, 1 + index % 5)
+        panel_layout.addLayout(checks_grid)
 
         row = QHBoxLayout()
-        hint = QLabel("Leave all categories unchecked to run the complete audit.")
+        hint = QLabel("No category checked runs the complete audit.")
         hint.setObjectName("Muted")
         row.addWidget(hint)
         row.addStretch(1)
@@ -80,7 +88,7 @@ class PrivescView(BaseView):
         self.timeout.setRange(5, 3600)
         self.timeout.setValue(300)
         row.addWidget(self.timeout)
-        layout.addLayout(row)
+        panel_layout.addLayout(row)
 
         actions = QHBoxLayout()
         self.status = QLabel("No audit has been run in this session.")
@@ -94,16 +102,17 @@ class PrivescView(BaseView):
         self.nexus_button = QPushButton("Visualize with NEXUS")
         self.nexus_button.clicked.connect(self.main.visualize_with_nexus)
         actions.addWidget(self.nexus_button)
-        layout.addLayout(actions)
+        panel_layout.addLayout(actions)
+        layout.addWidget(panel)
 
         self.table = make_table(
             ["Severity", "Category", "Title", "Path", "Confidence", "Claim"], stretch_column=2
         )
         self.table.setColumnWidth(0, 80)
         self.table.setColumnWidth(1, 110)
-        self.table.setColumnWidth(3, 300)
-        self.table.setColumnWidth(4, 80)
-        self.table.setColumnWidth(5, 80)
+        self.table.setColumnWidth(3, 270)
+        self.table.setColumnWidth(4, 104)
+        self.table.setColumnWidth(5, 98)
         layout.addWidget(self.table, 1)
 
         self.findings = []

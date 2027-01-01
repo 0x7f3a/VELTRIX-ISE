@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtWidgets import (
     QCheckBox,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -15,6 +16,7 @@ from PySide6.QtWidgets import (
 
 from veltrix.core import engines
 from veltrix.gui.views.base import BaseView, make_table, populate_findings, select_finding
+from veltrix.gui.widgets import header_block
 
 __all__ = ["AdAuditView"]
 
@@ -25,18 +27,24 @@ class AdAuditView(BaseView):
 
     def build(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 10, 14, 10)
-        layout.setSpacing(8)
+        layout.setContentsMargins(18, 14, 18, 14)
+        layout.setSpacing(10)
 
         header = QHBoxLayout()
-        title = QLabel("AD-Audit")
-        title.setObjectName("ViewTitle")
-        header.addWidget(title)
-        subtitle = QLabel("Read-only Active Directory privilege-path analysis of collected data")
-        subtitle.setObjectName("Muted")
-        header.addWidget(subtitle)
+        header.addWidget(
+            header_block(
+                "AD-Audit",
+                "Read-only Active Directory privilege-path analysis of collected data",
+            )
+        )
         header.addStretch(1)
         layout.addLayout(header)
+
+        panel = QFrame()
+        panel.setObjectName("Card")
+        panel_layout = QVBoxLayout(panel)
+        panel_layout.setContentsMargins(14, 12, 14, 12)
+        panel_layout.setSpacing(9)
 
         row1 = QHBoxLayout()
         row1.addWidget(QLabel("Dataset"))
@@ -52,7 +60,7 @@ class AdAuditView(BaseView):
         example = QPushButton("Bundled example")
         example.clicked.connect(self._use_example)
         row1.addWidget(example)
-        layout.addLayout(row1)
+        panel_layout.addLayout(row1)
 
         row2 = QHBoxLayout()
         row2.addWidget(QLabel("Max depth"))
@@ -75,7 +83,7 @@ class AdAuditView(BaseView):
         row2.addWidget(self.targets, 1)
         self.verbose = QCheckBox("Include INFO findings")
         row2.addWidget(self.verbose)
-        layout.addLayout(row2)
+        panel_layout.addLayout(row2)
 
         row3 = QHBoxLayout()
         self.status = QLabel("No analysis has been run in this session.")
@@ -89,7 +97,8 @@ class AdAuditView(BaseView):
         self.nexus_button = QPushButton("Visualize with NEXUS")
         self.nexus_button.clicked.connect(self.main.visualize_with_nexus)
         row3.addWidget(self.nexus_button)
-        layout.addLayout(row3)
+        panel_layout.addLayout(row3)
+        layout.addWidget(panel)
 
         self.table = make_table(
             ["Severity", "Category", "Title", "Asset", "Confidence", "Claim"], stretch_column=2

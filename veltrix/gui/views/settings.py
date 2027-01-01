@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from veltrix.core.config import KNOWN_MODULES, VeltrixConfig, config_path
 from veltrix.gui.views.base import BaseView, make_table
+from veltrix.gui.widgets import header_block, section_label
 
 __all__ = ["SettingsView"]
 
@@ -35,13 +36,13 @@ class SettingsView(BaseView):
 
     def build(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 10, 14, 10)
-        layout.setSpacing(8)
+        layout.setContentsMargins(18, 14, 18, 14)
+        layout.setSpacing(10)
 
         header = QHBoxLayout()
-        title = QLabel("Settings")
-        title.setObjectName("ViewTitle")
-        header.addWidget(title)
+        header.addWidget(
+            header_block("Settings", "Workspace configuration and engine integration status.")
+        )
         header.addStretch(1)
         layout.addLayout(header)
 
@@ -123,7 +124,7 @@ class SettingsView(BaseView):
         actions.addWidget(self.status, 1)
         layout.addLayout(actions)
 
-        layout.addWidget(QLabel("ENGINE INTEGRATION STATUS"))
+        layout.addWidget(section_label("Engine integration status"))
         self.status_table = make_table(
             ["Module", "Kind", "State", "Engine path", "Entry point", "GUI"], stretch_column=3
         )
@@ -170,7 +171,7 @@ class SettingsView(BaseView):
                 cell = QTableWidgetItem(str(value))
                 cell.setToolTip(info.probe_reason or info.description)
                 self.status_table.setItem(row, col, cell)
-            self.status_table.setRowHeight(row, 24)
+            self.status_table.setRowHeight(row, 28)
 
     def _save(self) -> None:
         config = VeltrixConfig(

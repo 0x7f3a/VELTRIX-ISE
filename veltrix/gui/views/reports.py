@@ -16,6 +16,7 @@ from PySide6.QtCore import Qt
 from veltrix.core.services import ReportManager
 from veltrix.gui import theme
 from veltrix.gui.views.base import BaseView, make_table
+from veltrix.gui.widgets import header_block
 
 __all__ = ["ReportsView"]
 
@@ -26,16 +27,18 @@ class ReportsView(BaseView):
 
     def build(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 10, 14, 10)
-        layout.setSpacing(8)
+        layout.setContentsMargins(18, 14, 18, 14)
+        layout.setSpacing(10)
 
         header = QHBoxLayout()
-        title = QLabel("Reports")
-        title.setObjectName("ViewTitle")
-        header.addWidget(title)
+        header.addWidget(
+            header_block("Reports", "Unified and module reports stored in the workspace.")
+        )
         self.scope_label = QLabel("")
-        self.scope_label.setObjectName("Muted")
-        header.addWidget(self.scope_label, 1)
+        self.scope_label.setObjectName("Chip")
+        self.scope_label.setFixedHeight(28)
+        header.addWidget(self.scope_label)
+        header.addStretch(1)
         generate = QPushButton("Generate unified report (JSON + Markdown)")
         generate.setObjectName("Primary")
         generate.clicked.connect(self.main.generate_report)
@@ -44,21 +47,21 @@ class ReportsView(BaseView):
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
         self.table = make_table(["Time", "Kind", "Title", "Format", "Module"], stretch_column=2)
-        self.table.setColumnWidth(0, 140)
-        self.table.setColumnWidth(1, 110)
-        self.table.setColumnWidth(3, 55)
-        self.table.setColumnWidth(4, 70)
+        self.table.setColumnWidth(0, 136)
+        self.table.setColumnWidth(1, 100)
+        self.table.setColumnWidth(3, 76)
+        self.table.setColumnWidth(4, 84)
         self.table.itemSelectionChanged.connect(self._selection_changed)
         splitter.addWidget(self.table)
 
         self.preview = QTextBrowser()
         self.preview.setOpenExternalLinks(False)
         self.preview.setStyleSheet(
-            f"background: {theme.PANEL}; border: 1px solid {theme.BORDER}; padding: 8px; "
-            "font-family: 'DejaVu Sans Mono', monospace; font-size: 11px;"
+            f"QTextBrowser {{ background: #0c0f15; border: 1px solid {theme.BORDER}; border-radius: 8px;"
+            " padding: 10px; font-family: 'DejaVu Sans Mono', monospace; font-size: 11px; }"
         )
         splitter.addWidget(self.preview)
-        splitter.setSizes([520, 760])
+        splitter.setSizes([500, 500])
         layout.addWidget(splitter, 1)
 
         self.reports = []
@@ -80,7 +83,7 @@ class ReportsView(BaseView):
                 if col == 0:
                     cell.setToolTip(report.path)
                 self.table.setItem(row, col, cell)
-            self.table.setRowHeight(row, 24)
+            self.table.setRowHeight(row, 28)
         if self.reports and not self.table.selectionModel().selectedRows():
             self.table.selectRow(0)
         elif not self.reports:

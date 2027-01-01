@@ -55,9 +55,11 @@ class BaseView(QWidget):
 
 def make_table(headers: list[str], stretch_column: int | None = None) -> QTableWidget:
     table = QTableWidget(0, len(headers))
-    table.setHorizontalHeaderLabels(headers)
+    table.setHorizontalHeaderLabels([header.upper() for header in headers])
     table.verticalHeader().setVisible(False)
-    table.verticalHeader().setDefaultSectionSize(24)
+    table.verticalHeader().setDefaultSectionSize(28)
+    table.setShowGrid(False)
+    table.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
     table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
     table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -111,7 +113,7 @@ def populate_findings(
             elif key == "title":
                 cell.setToolTip(finding.description[:1200])
             table.setItem(row, col, cell)
-        table.setRowHeight(row, 24)
+        table.setRowHeight(row, 28)
     return items
 
 

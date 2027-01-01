@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 
 from veltrix.gui import theme
 from veltrix.gui.views.base import BaseView
-from veltrix.gui.widgets import GraphCanvas
+from veltrix.gui.widgets import GraphCanvas, header_block
 
 __all__ = ["NexusView"]
 
@@ -45,37 +45,35 @@ class NexusView(BaseView):
         # --- intelligence tab -------------------------------------------
         intel = QWidget()
         intel_layout = QVBoxLayout(intel)
-        intel_layout.setContentsMargins(12, 10, 12, 10)
-        intel_layout.setSpacing(8)
+        intel_layout.setContentsMargins(18, 14, 18, 14)
+        intel_layout.setSpacing(10)
         controls = QHBoxLayout()
-        title = QLabel("NEXUS intelligence")
-        title.setObjectName("ViewTitle")
-        controls.addWidget(title)
+        controls.addWidget(
+            header_block(
+                "NEXUS intelligence",
+                "Correlated graph of the active investigation. Advisory hypotheses only.",
+            )
+        )
+        controls.addStretch(1)
         self.source_label = QLabel("")
-        self.source_label.setObjectName("Muted")
-        controls.addWidget(self.source_label, 1)
+        self.source_label.setObjectName("Chip")
+        self.source_label.setFixedHeight(28)
+        controls.addWidget(self.source_label)
         self.run_button = QPushButton("Run NEXUS analysis")
         self.run_button.setObjectName("Primary")
         self.run_button.clicked.connect(self.run_analysis)
         controls.addWidget(self.run_button)
         intel_layout.addLayout(controls)
 
-        hint = QLabel(
-            "Builds a NEXUS project from the active investigation's findings, assets and relationships, "
-            "then runs NEXUS's DONE workflow (validation, graph statistics, explainable recommendations). "
-            "Recommendations are advisory hypotheses; every correlation keeps its provenance."
-        )
-        hint.setObjectName("Muted")
-        hint.setWordWrap(True)
-        intel_layout.addWidget(hint)
-
         splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter.setChildrenCollapsible(False)
         self.canvas = GraphCanvas()
         splitter.addWidget(self.canvas)
         self.summary_view = QTextBrowser()
         self.summary_view.setMinimumWidth(320)
         self.summary_view.setStyleSheet(
-            f"background: {theme.PANEL}; border: 1px solid {theme.BORDER}; padding: 8px;"
+            f"QTextBrowser {{ background: #0c0f15; border: 1px solid {theme.BORDER};"
+            " border-radius: 9px; padding: 10px; }"
         )
         splitter.addWidget(self.summary_view)
         splitter.setSizes([760, 430])
@@ -88,15 +86,14 @@ class NexusView(BaseView):
         native_layout.setContentsMargins(0, 0, 0, 0)
         native_layout.setSpacing(0)
         strip = QWidget()
-        strip.setStyleSheet("background: #111113; border-bottom: 1px solid #26262b;")
+        strip.setObjectName("StripBar")
         strip_layout = QHBoxLayout(strip)
-        strip_layout.setContentsMargins(12, 6, 8, 6)
+        strip_layout.setContentsMargins(14, 8, 10, 8)
+        strip_layout.setSpacing(10)
         native_title = QLabel("NEXUS")
         native_title.setObjectName("Gold")
         strip_layout.addWidget(native_title)
-        native_info = QLabel(
-            "native NEXUS workspace embedded · projects, graph editor, MITRE ATT&CK, catalog and reports are unchanged"
-        )
+        native_info = QLabel("native NEXUS workspace embedded · projects, graph editor and reports")
         native_info.setObjectName("Muted")
         strip_layout.addWidget(native_info)
         strip_layout.addStretch(1)

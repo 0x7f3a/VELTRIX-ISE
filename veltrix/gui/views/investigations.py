@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 from veltrix.gui import theme
 
 from veltrix.gui.views.base import BaseView, make_table, populate_findings, select_finding
+from veltrix.gui.widgets import header_block
 
 __all__ = ["InvestigationsView"]
 
@@ -26,13 +27,16 @@ class InvestigationsView(BaseView):
 
     def build(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 10, 14, 10)
-        layout.setSpacing(8)
+        layout.setContentsMargins(18, 14, 18, 14)
+        layout.setSpacing(10)
 
         header = QHBoxLayout()
-        title = QLabel("Investigations")
-        title.setObjectName("ViewTitle")
-        header.addWidget(title)
+        header.addWidget(
+            header_block(
+                "Investigations",
+                "Shared findings, assets, relationships and evidence.",
+            )
+        )
         header.addStretch(1)
         new_button = QPushButton("New investigation")
         new_button.clicked.connect(self.main.new_investigation)
@@ -49,6 +53,10 @@ class InvestigationsView(BaseView):
         self.summary = QLabel("")
         self.summary.setObjectName("Muted")
         self.summary.setWordWrap(True)
+        self.summary.setStyleSheet(
+            f"color: {theme.MUTED}; background: #0d1016; border: 1px solid {theme.BORDER};"
+            " border-radius: 7px; padding: 6px 10px; font-size: 12px;"
+        )
         layout.addWidget(self.summary)
 
         self.findings_table = make_table(
@@ -124,7 +132,7 @@ class InvestigationsView(BaseView):
             details = ", ".join(f"{k}={v}" for k, v in list(asset.attributes.items())[:6])
             for col, value in enumerate([asset.type, asset.name, asset.module, details]):
                 self.assets_table.setItem(row, col, QTableWidgetItem(str(value)[:600]))
-            self.assets_table.setRowHeight(row, 22)
+            self.assets_table.setRowHeight(row, 28)
 
         finding_titles = {f.id: f.title for f in findings}
         self.relationships_table.setRowCount(0)
@@ -137,7 +145,7 @@ class InvestigationsView(BaseView):
                 cell = QTableWidgetItem(str(value)[:300])
                 cell.setToolTip(f"{rel.provenance.method} · {rel.provenance.claim_type.value}")
                 self.relationships_table.setItem(row, col, cell)
-            self.relationships_table.setRowHeight(row, 22)
+            self.relationships_table.setRowHeight(row, 28)
 
         self.evidence_table.setRowCount(0)
         for row, item in enumerate(evidence[:500]):
@@ -155,7 +163,7 @@ class InvestigationsView(BaseView):
                 if col == 3:
                     cell.setForeground(QColor(theme.GREEN if valid else theme.RED))
                 self.evidence_table.setItem(row, col, cell)
-            self.evidence_table.setRowHeight(row, 22)
+            self.evidence_table.setRowHeight(row, 28)
         self.integrity_label.setText(
             f"{len(evidence)} evidence item(s) stored · SHA-256 digests checked on display and on demand."
         )

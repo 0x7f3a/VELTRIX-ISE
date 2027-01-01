@@ -164,15 +164,18 @@ class MainWindow(QMainWindow):
     def _build_topbar(self) -> QFrame:
         bar = QFrame()
         bar.setObjectName("TopBar")
-        bar.setFixedHeight(42)
+        bar.setFixedHeight(50)
         layout = QHBoxLayout(bar)
-        layout.setContentsMargins(12, 0, 10, 0)
-        layout.setSpacing(8)
-        label = QLabel("INVESTIGATION")
+        layout.setContentsMargins(16, 0, 14, 0)
+        layout.setSpacing(10)
+        dot = QLabel("●")
+        dot.setStyleSheet(f"color: {theme.GOLD}; font-size: 9px; background: transparent;")
+        layout.addWidget(dot)
+        label = QLabel("ACTIVE INVESTIGATION")
         label.setObjectName("CardTitle")
         layout.addWidget(label)
         self.inv_combo = QComboBox()
-        self.inv_combo.setMinimumWidth(280)
+        self.inv_combo.setMinimumWidth(300)
         self.inv_combo.setToolTip("Active investigation: module results and reports attach here.")
         self.inv_combo.currentIndexChanged.connect(self._investigation_changed)
         layout.addWidget(self.inv_combo)
@@ -181,8 +184,9 @@ class MainWindow(QMainWindow):
         new_button.clicked.connect(self.new_investigation)
         layout.addWidget(new_button)
         layout.addStretch(1)
-        workspace_label = QLabel(f"Workspace  {self.app.home}")
-        workspace_label.setObjectName("Muted")
+        workspace_label = QLabel(f"WORKSPACE  ·  {self.app.home}")
+        workspace_label.setObjectName("Chip")
+        workspace_label.setFixedHeight(28)
         workspace_label.setToolTip(str(self.app.home))
         layout.addWidget(workspace_label)
         return bar
@@ -418,7 +422,15 @@ class MainWindow(QMainWindow):
 
     def _update_status(self) -> None:
         self.status_left.setText(f"Workspace: {self.app.home}")
+        self.status_left.setTextFormat(Qt.TextFormat.PlainText)
         parts = []
+        tone = {
+            "ready": theme.GREEN,
+            "running": theme.GOLD,
+            "error": theme.RED,
+            "unavailable": theme.ORANGE,
+            "stopped": theme.MUTED,
+        }
         for info in self.app.module_infos():
             marker = {
                 "ready": "●",
@@ -427,8 +439,13 @@ class MainWindow(QMainWindow):
                 "unavailable": "○",
                 "stopped": "○",
             }.get(info.state, "○")
-            parts.append(f"{marker} {info.title}")
-        self.status_right.setText("   ".join(parts))
+            color = tone.get(info.state, theme.MUTED)
+            parts.append(
+                f"<span style='color:{color}'>{marker}</span> "
+                f"<span style='color:{theme.MUTED}'>{info.title}</span>"
+            )
+        self.status_right.setTextFormat(Qt.TextFormat.RichText)
+        self.status_right.setText("&nbsp;&nbsp;&nbsp;".join(parts))
         inv_id = self.inv_combo.currentData() if self.inv_combo.count() else ""
         if inv_id:
             self.status_left.setText(
